@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRS Flex League — August Tournament</title>
+<style>
+  :root{
+    --court:#22543F;
+    --court-dark:#173B2C;
+    --clay:#C1592B;
+    --clay-dark:#8F3F1C;
+    --chalk:#F8F5EC;
+    --ink:#1A241F;
+    --ball:#D7DE3E;
+    --line:rgba(255,255,255,0.35);
+    --card:#FFFFFF;
+    --muted:#6B7268;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background: var(--chalk);
+    color: var(--ink);
+  }
+  .hero{
+    background: linear-gradient(180deg, var(--court) 0%, var(--court-dark) 100%);
+    color: var(--chalk);
+    padding: 36px 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero:before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(var(--line) 0 2px, transparent 2px 100%);
+    background-size: 100% 40px;
+    opacity:0.15;
+  }
+  .hero-inner{max-width:620px;margin:0 auto;position:relative;}
+  .eyebrow{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--ball); font-weight:700; margin-bottom:10px;
+  }
+  h1{font-size:30px; line-height:1.15; margin:0 0 10px; font-weight:800;}
+  .sub{font-size:15px; color:#D9E6DC; margin:0 0 22px; line-height:1.5;}
+  .badges{display:flex; gap:10px; flex-wrap:wrap;}
+  .badge{
+    background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.25);
+    padding:8px 14px; border-radius:100px; font-size:13px; font-weight:600;
+  }
+  .wrap{max-width:620px; margin:-32px auto 60px; padding:0 20px;}
+  .card{
+    background:var(--card); border-radius:16px; padding:26px 22px;
+    box-shadow:0 8px 30px rgba(23,59,44,0.12);
+    margin-bottom:18px;
+  }
+  .nav{display:flex; gap:8px; max-width:620px; margin:0 auto; padding:0 20px; position:relative; top:14px;}
+  .nav button{
+    flex:1; padding:10px; border-radius:10px; border:none; cursor:pointer;
+    font-weight:700; font-size:14px; background:var(--card); color:var(--court-dark);
+    box-shadow:0 4px 14px rgba(0,0,0,0.12);
+  }
+  .nav button.active{ background:var(--clay); color:white; }
+  h2{font-size:18px; margin:0 0 4px; color:var(--court-dark);}
+  .hint{font-size:13px; color:var(--muted); margin:0 0 18px;}
+  label{display:block; font-size:13px; font-weight:700; margin:16px 0 6px; color:var(--ink);}
+  label.first{margin-top:0;}
+  input[type=text], input[type=email], input[type=tel], select{
+    width:100%; padding:11px 12px; border-radius:10px; border:1.5px solid #DDE3DA;
+    font-size:15px; background:#FBFAF6;
+  }
+  input:focus, select:focus{outline:none; border-color:var(--court);}
+  .radio-row, .grid-check{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;}
+  .pill-option{
+    border:1.5px solid #DDE3DA; border-radius:10px; padding:10px; font-size:14px;
+    cursor:pointer; text-align:center; user-select:none; background:#FBFAF6; font-weight:600;
+  }
+  .pill-option input{position:absolute; opacity:0;}
+  .pill-option.checked{background:var(--court); border-color:var(--court); color:white;}
+  .time-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:6px;}
+  @media(min-width:480px){.time-grid{grid-template-columns:repeat(3,1fr);}}
+  .time-cell{
+    border:1.5px solid #DDE3DA; border-radius:10px; padding:9px 6px; font-size:12.5px;
+    text-align:center; cursor:pointer; background:#FBFAF6; font-weight:600; line-height:1.3;
+  }
+  .time-cell.checked{background:var(--ball); border-color:#B9C22E; color:var(--ink);}
+  .checkline{display:flex; gap:10px; align-items:flex-start; background:#FBF3EA; border:1.5px solid #ECD9C8; border-radius:10px; padding:12px; margin-top:18px;}
+  .checkline input{margin-top:3px;}
+  .checkline span{font-size:13.5px; line-height:1.5;}
+  .cash{font-weight:800; color:var(--clay-dark);}
+  button.submit{
+    width:100%; margin-top:20px; padding:14px; border:none; border-radius:12px;
+    background:var(--clay); color:white; font-size:16px; font-weight:800; cursor:pointer;
+  }
+  button.submit:disabled{opacity:0.5; cursor:not-allowed;}
+  .msg{font-size:13px; margin-top:10px; text-align:center; font-weight:700;}
+  .msg.ok{color:var(--court);}
+  .msg.err{color:var(--clay-dark);}
+  .details-grid{display:grid; grid-template-columns:auto 1fr; gap:8px 12px; font-size:14px; margin-top:4px;}
+  .details-grid .k{color:var(--muted); font-weight:700;}
+
+  .stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px;}
+  .stat{background:#F3F6F1; border-radius:10px; padding:10px 6px; text-align:center;}
+  .stat .n{font-size:20px; font-weight:800; color:var(--court-dark);}
+  .stat .l{font-size:10.5px; color:var(--muted); font-weight:700; text-transform:uppercase;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{text-align:left; font-size:11px; text-transform:uppercase; color:var(--muted); padding:6px 6px; border-bottom:2px solid #EEE;}
+  td{padding:8px 6px; border-bottom:1px solid #EEE; vertical-align:top;}
+  .tag{display:inline-block; background:#EEF3EC; color:var(--court-dark); font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin:1px 2px 0 0;}
+  .tag.w{background:#FBEAF0; color:#993556;}
+  .tag.m{background:#E6F1FB; color:#185FA5;}
+  .match{border:1.5px solid #E4E9E0; border-radius:12px; padding:14px; margin-bottom:10px; background:#FBFAF6;}
+  .match .vs{display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:15px; color:var(--court-dark);}
+  .match .vs .x{color:var(--muted); font-weight:600; font-size:12px;}
+  .match .meta{font-size:12px; color:var(--muted); margin-top:6px;}
+  .unpaired{border:1.5px dashed #DDD; border-radius:10px; padding:10px; font-size:13px; color:var(--muted); margin-top:8px;}
+  .toolbar{display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;}
+  .toolbar button{
+    flex:1; min-width:120px; padding:10px; border-radius:10px; border:1.5px solid var(--court);
+    background:white; color:var(--court-dark); font-weight:700; font-size:13px; cursor:pointer;
+  }
+  .toolbar button.primary{background:var(--court); color:white;}
+  .gate{max-width:320px; margin:60px auto; text-align:center;}
+  .empty{text-align:center; color:var(--muted); font-size:14px; padding:24px 0;}
+  .footer-note{font-size:11.5px; color:var(--muted); text-align:center; margin-top:6px;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">MRS Flex League</div>
+    <h1 id="heroTitle">August Flex League Tournament</h1>
+    <p class="sub" id="heroSub">Loading details…</p>
+    <div class="badges">
+      <div class="badge">$100 prize pool</div>
+      <div class="badge">Mixed singles</div>
+      <div class="badge">MRSS Tennis Courts</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button id="navSignup" class="active">Sign up</button>
+  <button id="navAdmin">Admin</button>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script>
+// ====================== STORAGE (zero setup) ======================
+// Uses jsonblob.com — a free JSON storage service that needs no signup,
+// no login, no API key. The first time this page loads anywhere, it
+// automatically creates a shared data file.
+//
+// IMPORTANT ONE-TIME STEP: after publishing to GitHub Pages, open the
+// live https:// link. A yellow banner at the top will show your
+// database ID EVERY time you load the page, until you complete this
+// step. Copy that ID, paste it into HARDCODED_BLOB_ID below, save,
+// push to GitHub again — the banner disappears once it's set and every
+// visitor now shares the same database. Skipping this doesn't break
+// anything, it just means each visitor's browser keeps its own
+// separate, private list of sign-ups instead of one shared list.
+const HARDCODED_BLOB_ID = ''; // <-- paste your blob ID here after step above
+let BLOB_ID = HARDCODED_BLOB_ID;
+let justCreatedBlob = false;
+const JB_BASE = 'https://jsonblob.com/api/jsonBlob';
+
+async function ensureBlob(){
+  if(BLOB_ID) return BLOB_ID;
+  const cached = localStorage.getItem('flexLeagueBlobId');
+  if(cached){ BLOB_ID = cached; return BLOB_ID; }
+  const res = await fetch(JB_BASE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ settings: {}, entries: [] })
+  });
+  if(!res.ok) throw new Error('Could not create database (' + res.status + ')');
+  const loc = res.headers.get('Location') || res.headers.get('location') || '';
+  BLOB_ID = loc.split('/').pop();
+  localStorage.setItem('flexLeagueBlobId', BLOB_ID);
+  return BLOB_ID;
+}
+async function loadBlob(){
+  await ensureBlob();
+  const res = await fetch(`${JB_BASE}/${BLOB_ID}`);
+  if(!res.ok) throw new Error('Load failed (' + res.status + ')');
+  return res.json();
+}
+async function saveBlob(data){
+  await ensureBlob();
+  const res = await fetch(`${JB_BASE}/${BLOB_ID}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+  if(!res.ok) throw new Error('Save failed (' + res.status + ')');
+}
+function showBanner(){
+  const old = document.getElementById('setupBanner');
+  if(old) old.remove();
+  const b = document.createElement('div');
+  b.id = 'setupBanner';
+  b.style.cssText = 'max-width:620px;margin:12px auto 0;padding:14px 18px;border-radius:12px;font-size:13.5px;line-height:1.6;';
+  if(HARDCODED_BLOB_ID){
+    // Already configured — no banner needed, everything is wired up.
+    return;
+  } else if(BLOB_ID){
+    b.style.cssText += 'background:#FFF6DE;border:2px solid #E8C25A;color:#5C4A12;';
+    b.innerHTML = `<b>⚠️ One-time setup not done yet.</b> This browser's database ID is:<br>
+      <code id="blobIdText" style="display:inline-block;background:#fff;padding:6px 10px;border-radius:6px;margin:6px 0;font-size:14px;user-select:all;">${BLOB_ID}</code><br>
+      Copy that, open the HTML file, find <code>const HARDCODED_BLOB_ID = '';</code> near the top of the &lt;script&gt; tag, paste the ID between the quotes, save, and push to GitHub again. Until then, only this browser sees its own sign-ups.`;
+  } else {
+    b.style.cssText += 'background:#FBE4E4;border:2px solid #E39A9A;color:#7A1F1F;';
+    b.innerHTML = `<b>⚠️ Couldn't reach the database.</b> ${lastStorageError ? lastStorageError : ''}<br>
+      If you're viewing this by double-clicking the downloaded file on your computer, that won't work — browsers block it. Deploy it to GitHub Pages first and open the real https:// link.`;
+  }
+  document.querySelector('.wrap').prepend(b);
+}
+let lastStorageError = '';
+// ================== END STORAGE ==================
+
+const ADMIN_PASS = 'mrs2026';
+
+let settings = { title: 'Mixed Singles Flex League — August Tournament', location: 'MRSS Tennis Courts', meetupText: 'Wednesday, July 29, 2026 at 8:00 AM', prizeText: '$100 cash prize pool', deadline: '' };
+let entries = [];
+let view = 'signup';
+let adminUnlocked = false;
+
+const TIME_SLOTS = [
+  'Mon eve','Tue eve','Wed eve','Thu eve','Fri eve','Sat morn','Sat aft','Sun morn','Sun aft'
+];
+
+async function loadSettings(){
+  try{
+    const data = await loadBlob();
+    if(data.settings) settings = { ...settings, ...data.settings };
+  }catch(e){ lastStorageError = e.message; console.warn('Settings load:', e.message); }
+  document.getElementById('heroTitle').textContent = settings.title;
+  document.getElementById('heroSub').textContent =
+    `Sign up, tell us when you're free, and we'll seed you into a fair mixed-singles draw. Meet up at ${settings.location} — ${settings.meetupText}. Bring $50 cash to confirm your entry.`;
+  showBanner();
+}
+
+async function loadEntries(){
+  entries = [];
+  try{
+    const data = await loadBlob();
+    entries = data.entries || [];
+  }catch(e){ console.warn('Entries load:', e.message); }
+  entries.sort((a,b)=> (a.ts||0) - (b.ts||0));
+}
+
+function pillGroup(name, options, multi){
+  return options.map(o=>`
+    <label class="pill-option" data-group="${name}" data-val="${o}">
+      <input type="${multi?'checkbox':'radio'}" name="${name}" value="${o}">
+      ${o}
+    </label>`).join('');
+}
+
+function renderSignup(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="card">
+      <h2>Register for the tournament</h2>
+      <p class="hint">Singles only — men's and women's brackets. Takes about a minute.</p>
+      <form id="signupForm">
+        <label class="first">Full name</label>
+        <input type="text" id="fName" placeholder="Alex Chen" required>
+
+        <label>Email</label>
+        <input type="email" id="fEmail" placeholder="alex@email.com" required>
+
+        <label>Phone (for match coordination)</label>
+        <input type="tel" id="fPhone" placeholder="604 555 0134" required>
+
+        <label>Gender</label>
+        <p class="hint" style="margin:2px 0 6px;">It's mixed singles — this just helps us try to pair women vs. women and men vs. men where possible.</p>
+        <div class="radio-row">${pillGroup('gender', ['Male','Female'], false)}</div>
+
+        <label>Skill level</label>
+        <div class="radio-row" style="grid-template-columns:1fr 1fr 1fr;">${pillGroup('level', ['Beginner','Intermediate','Advanced'], false)}</div>
+
+        <label>How long have you been playing tennis?</label>
+        <div class="radio-row" style="grid-template-columns:1fr 1fr;">${pillGroup('experience', ['New (under 1 yr)','1–3 years','3–5 years','5+ years'], false)}</div>
+
+        <label>Self-rate your skill (1 = casual, 10 = tournament-level)</label>
+        <select id="fRating" required>
+          <option value="">Select a rating</option>
+          ${Array.from({length:10},(_,i)=>i+1).map(n=>`<option value="${n}">${n}</option>`).join('')}
+        </select>
+
+        <label>When are you available to play? (pick all that work)</label>
+        <div class="time-grid">${pillGroup('times', TIME_SLOTS, true)}</div>
+
+        <div class="checkline">
+          <input type="checkbox" id="fCash" required>
+          <span>I'll bring <span class="cash">$50 cash</span> to the meetup at <b id="locSpan">${settings.location}</b> on <b>${settings.meetupText}</b> to confirm my entry into the $100 prize pool.</span>
+        </div>
+
+        <button type="submit" class="submit">Sign me up</button>
+        <div id="formMsg" class="msg"></div>
+      </form>
+    </div>
+  `;
+  document.getElementById('locSpan').textContent = settings.location;
+
+  app.querySelectorAll('.pill-option').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const group = el.dataset.group;
+      const multi = group === 'times';
+      const input = el.querySelector('input');
+      if(!multi){
+        app.querySelectorAll(`.pill-option[data-group="${group}"]`).forEach(o=>o.classList.remove('checked'));
+        input.checked = true;
+        el.classList.add('checked');
+      } else {
+        input.checked = !input.checked;
+        el.classList.toggle('checked', input.checked);
+      }
+    });
+  });
+
+  document.getElementById('signupForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const msg = document.getElementById('formMsg');
+    const name = document.getElementById('fName').value.trim();
+    const email = document.getElementById('fEmail').value.trim();
+    const phone = document.getElementById('fPhone').value.trim();
+    const gender = app.querySelector('input[name="gender"]:checked');
+    const level = app.querySelector('input[name="level"]:checked');
+    const experience = app.querySelector('input[name="experience"]:checked');
+    const rating = document.getElementById('fRating').value;
+    const times = [...app.querySelectorAll('input[name="times"]:checked')].map(i=>i.value);
+    const cash = document.getElementById('fCash').checked;
+
+    if(!name || !email || !phone || !gender || !level || !experience || !rating || times.length===0 || !cash){
+      msg.textContent = 'Please fill in every field, pick at least one time, and confirm the $50 cash entry.';
+      msg.className = 'msg err';
+      return;
+    }
+
+    const entry = {
+      id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      name, email, phone,
+      gender: gender.value, level: level.value, experience: experience.value, rating: Number(rating),
+      times,
+      paired: false,
+      ts: Date.now()
+    };
+    try{
+      const data = await loadBlob();
+      data.entries = data.entries || [];
+      data.entries.push(entry);
+      await saveBlob(data);
+      msg.textContent = `You're on the list, ${name.split(' ')[0]}! See you at ${settings.location} on ${settings.meetupText} — bring $50 cash.`;
+      msg.className = 'msg ok';
+      document.getElementById('signupForm').reset();
+      app.querySelectorAll('.pill-option').forEach(o=>o.classList.remove('checked'));
+    }catch(err){
+      msg.textContent = 'Something went wrong saving your entry: ' + (err && err.message ? err.message : 'unknown error') + '. Please try again.';
+      msg.className = 'msg err';
+    }
+  });
+}
+
+function overlap(a,b){ return a.filter(t=>b.includes(t)); }
+
+function computeMatchups(pool){
+  // group by skill level only (mixed singles); within a level, prefer pairing same gender first
+  const groups = {};
+  pool.forEach(p=>{ (groups[p.level] = groups[p.level] || []).push(p); });
+  const matches = [];
+  const leftover = [];
+  Object.values(groups).forEach(list=>{
+    const females = list.filter(p=>p.gender==='Female');
+    const males = list.filter(p=>p.gender==='Male');
+    [females, males].forEach(remaining=>{
+      while(remaining.length > 1){
+        const p1 = remaining.shift();
+        let bestIdx = -1, bestOverlap = [];
+        remaining.forEach((p2, idx)=>{
+          const ov = overlap(p1.times, p2.times);
+          if(ov.length > bestOverlap.length){ bestOverlap = ov; bestIdx = idx; }
+        });
+        if(bestIdx >= 0){
+          const p2 = remaining.splice(bestIdx,1)[0];
+          matches.push({ p1, p2, sharedTimes: bestOverlap, level: p1.level });
+        } else {
+          leftover.push(p1);
+        }
+      }
+      leftover.push(...remaining);
+    });
+  });
+  // try to pair up any leftovers (mixed gender) that share a time and level
+  for(let i=0;i<leftover.length;i++){
+    for(let j=i+1;j<leftover.length;j++){
+      if(leftover[i].level === leftover[j].level){
+        const ov = overlap(leftover[i].times, leftover[j].times);
+        if(ov.length){
+          matches.push({ p1: leftover[i], p2: leftover[j], sharedTimes: ov, level: leftover[i].level });
+          leftover.splice(j,1); leftover.splice(i,1);
+          i--; break;
+        }
+      }
+    }
+  }
+  return { matches, leftover };
+}
+
+function shuffleArr(list){
+  for(let i=list.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [list[i],list[j]]=[list[j],list[i]]; }
+  return list;
+}
+
+function rankSort(list){
+  // best players first: level (Advanced>Intermediate>Beginner), then self-rating, shuffled within ties
+  const rank = { 'Advanced':0, 'Intermediate':1, 'Beginner':2 };
+  return shuffleArr([...list]).sort((a,b)=>{
+    if(rank[a.level] !== rank[b.level]) return rank[a.level]-rank[b.level];
+    return (b.rating||0) - (a.rating||0);
+  });
+}
+
+function buildRound1(players, size){
+  const numByes = size - players.length;
+  const females = rankSort(players.filter(p=>p.gender==='Female'));
+  const males = rankSort(players.filter(p=>p.gender==='Male'));
+
+  // hand out byes to the strongest players first, alternating gender proportionally
+  const byePlayers = [];
+  while(byePlayers.length < numByes && (females.length || males.length)){
+    if(females.length && (byePlayers.length % 2 === 0 || !males.length)) byePlayers.push(females.shift());
+    else if(males.length) byePlayers.push(males.shift());
+    else byePlayers.push(females.shift());
+  }
+
+  const pairs = [];
+  while(females.length >= 2) pairs.push([females.shift(), females.shift()]);
+  while(males.length >= 2) pairs.push([males.shift(), males.shift()]);
+  // leftover single female + single male -> cross-gender match
+  if(females.length === 1 && males.length === 1) pairs.push([females.shift(), males.shift()]);
+
+  const matches = [
+    ...byePlayers.map(p=>({ a:p, b:null })),
+    ...pairs.map(([a,b])=>({ a, b }))
+  ];
+  return shuffleArr(matches);
+}
+
+function buildBracket(players){
+  const n = players.length;
+  if(n < 2) return null;
+  const size = Math.pow(2, Math.ceil(Math.log2(n)));
+  const rounds = [ buildRound1(players, size) ];
+
+  let matchCount = rounds[0].length;
+  let roundNum = 1;
+  while(matchCount > 1){
+    matchCount = matchCount / 2;
+    const next = [];
+    for(let i=0;i<matchCount;i++){
+      next.push({ a: null, b: null, placeholder: true, from: [roundNum, i*2+1, i*2+2] });
+    }
+    rounds.push(next);
+    roundNum++;
+  }
+  return { size, rounds };
+}
+
+function roundLabel(roundIdx, totalRounds){
+  const remaining = totalRounds - roundIdx;
+  if(remaining === 1) return 'Final';
+  if(remaining === 2) return 'Semifinal';
+  if(remaining === 3) return 'Quarterfinal';
+  return `Round of ${Math.pow(2, remaining)}`;
+}
+
+function matchLabel(m, roundIdx){
+  const aTxt = m.a ? m.a.name : (m.placeholder ? `Winner of M${m.from[1]}` : 'Bye');
+  const bTxt = m.b ? m.b.name : (m.placeholder ? `Winner of M${m.from[2]}` : (roundIdx===0 ? 'Bye — advances' : ''));
+  return { aTxt, bTxt };
+}
+
+function renderBracketHTML(label, bracket, mNumOffset){
+  if(!bracket) return `<div class="empty">Not enough players yet for a ${label.toLowerCase()}.</div>`;
+  let mCounter = 1;
+  const cols = bracket.rounds.map((round, ri)=>{
+    const items = round.map(m=>{
+      const num = mCounter++;
+      const { aTxt, bTxt } = matchLabel(m, ri);
+      const aBye = (!m.a && !m.placeholder);
+      return `
+        <div class="match" style="margin-bottom:14px;">
+          <div class="meta" style="margin-bottom:4px;">M${num} · ${roundLabel(ri, bracket.rounds.length)}</div>
+          <div class="vs" style="font-size:14px;"><span>${aTxt}</span></div>
+          ${bTxt ? `<div class="vs" style="font-size:14px; margin-top:2px;"><span class="x">vs</span> <span>${bTxt}</span></div>` : ''}
+          ${(!m.b && !m.placeholder) ? '<div class="footer-note" style="text-align:left;">Automatic bye to next round</div>' : ''}
+        </div>`;
+    }).join('');
+    return `<div style="min-width:200px; flex:1;"><div class="hint" style="font-weight:800; color:var(--court-dark);">${roundLabel(ri, bracket.rounds.length)}</div>${items}</div>`;
+  }).join('');
+  return `<div style="display:flex; gap:16px; overflow-x:auto; padding-bottom:8px;">${cols}</div>`;
+}
+
+function renderAdminGate(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="card gate">
+      <h2>Admin dashboard</h2>
+      <p class="hint">Enter the admin passcode to view signups and generate matchups.</p>
+      <input type="text" id="adminPass" placeholder="Passcode" style="text-align:center;">
+      <button class="submit" id="adminEnter">Unlock</button>
+      <div id="gateMsg" class="msg err"></div>
+    </div>
+  `;
+  document.getElementById('adminEnter').addEventListener('click', ()=>{
+    const val = document.getElementById('adminPass').value;
+    if(val === ADMIN_PASS){ adminUnlocked = true; renderAdmin(); }
+    else document.getElementById('gateMsg').textContent = 'Wrong passcode.';
+  });
+}
+
+async function renderAdmin(){
+  if(!adminUnlocked){ renderAdminGate(); return; }
+  await loadEntries();
+  const app = document.getElementById('app');
+  const women = entries.filter(e=>e.gender==='Female');
+  const men = entries.filter(e=>e.gender==='Male');
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="stat-row">
+        <div class="stat"><div class="n">${entries.length}</div><div class="l">Signed up</div></div>
+        <div class="stat"><div class="n">${men.length}</div><div class="l">Men</div></div>
+        <div class="stat"><div class="n">${women.length}</div><div class="l">Women</div></div>
+        <div class="stat"><div class="n">$100</div><div class="l">Prize pool</div></div>
+      </div>
+      <p class="hint" style="margin:-8px 0 16px;">Meetup: <b>${settings.location}</b> · ${settings.meetupText}</p>
+      <div class="toolbar">
+        <button class="primary" id="genMatch">Generate flex matchups</button>
+        <button class="primary" id="genDraw">Generate tournament draw</button>
+        <button id="refreshBtn">Refresh</button>
+        <button id="editSettings">Edit event info</button>
+      </div>
+      <div id="settingsPanel" style="display:none;"></div>
+      <h2>Players</h2>
+      <p class="hint">Tap a player to see everything they submitted.</p>
+      ${entries.length===0 ? '<div class="empty">No signups yet — share the flyer to get people registering.</div>' : `
+      <table>
+        <tr><th>Name</th><th>Gender</th><th>Level</th><th>Rating</th><th></th></tr>
+        ${entries.map(e=>`
+          <tr class="playerRow" data-id="${e.id}" style="cursor:pointer;">
+            <td>${e.name}</td>
+            <td><span class="tag ${e.gender==='Female'?'w':'m'}">${e.gender}</span></td>
+            <td>${e.level}</td>
+            <td>${e.rating}/10</td>
+            <td style="text-align:right; color:var(--court); font-weight:800;">view ▾</td>
+          </tr>
+          <tr class="playerDetail" id="detail-${e.id}" style="display:none;">
+            <td colspan="5">
+              <div class="details-grid">
+                <div class="k">Email</div><div>${e.email}</div>
+                <div class="k">Phone</div><div>${e.phone}</div>
+                <div class="k">Gender</div><div>${e.gender}</div>
+                <div class="k">Skill level</div><div>${e.level}</div>
+                <div class="k">Self-rating</div><div>${e.rating}/10</div>
+                <div class="k">Experience</div><div>${e.experience}</div>
+                <div class="k">Available</div><div>${e.times.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+                <div class="k">Signed up</div><div>${new Date(e.ts).toLocaleString()}</div>
+              </div>
+            </td>
+          </tr>`).join('')}
+      </table>`}
+    </div>
+    <div class="card" id="matchupsCard" style="display:none;">
+      <h2>Suggested matchups</h2>
+      <p class="hint">Paired by skill level and overlapping availability — same gender preferred, mixed if needed.</p>
+      <div id="matchupsList"></div>
+    </div>
+    <div class="card" id="drawCard" style="display:none;">
+      <h2>Tournament draw</h2>
+      <p class="hint">Single elimination, seeded by skill level and self-rating. Same-gender matchups are prioritized (girl vs. girl, guy vs. guy); mixed matches only happen when the numbers don't work out evenly. Sized automatically to the field, with automatic byes if the count is uneven. A consolation draw is generated for round-1 losers whenever there are enough players.</p>
+      <div id="drawContent"></div>
+    </div>
+  `;
+
+  app.querySelectorAll('.playerRow').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      const detail = document.getElementById('detail-' + row.dataset.id);
+      detail.style.display = detail.style.display === 'none' ? 'table-row' : 'none';
+    });
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', renderAdmin);
+
+  document.getElementById('editSettings').addEventListener('click', ()=>{
+    const panel = document.getElementById('settingsPanel');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    panel.innerHTML = `
+      <label class="first">Event title</label>
+      <input type="text" id="sTitle" value="${settings.title}">
+      <label>Meetup location</label>
+      <input type="text" id="sLoc" value="${settings.location}">
+      <label>Meetup date & time</label>
+      <input type="text" id="sTime" value="${settings.meetupText}">
+      <button class="submit" id="saveSettings">Save event info</button>
+    `;
+    document.getElementById('saveSettings').addEventListener('click', async ()=>{
+      settings.title = document.getElementById('sTitle').value.trim() || settings.title;
+      settings.location = document.getElementById('sLoc').value.trim() || settings.location;
+      settings.meetupText = document.getElementById('sTime').value.trim() || settings.meetupText;
+      try{
+        const data = await loadBlob();
+        data.settings = settings;
+        await saveBlob(data);
+      }catch(e){ alert('Could not save: ' + e.message); }
+      await loadSettings();
+      renderAdmin();
+    });
+  });
+
+  document.getElementById('genMatch').addEventListener('click', ()=>{
+    const { matches, leftover } = computeMatchups(entries);
+    const card = document.getElementById('matchupsCard');
+    const list = document.getElementById('matchupsList');
+    card.style.display = 'block';
+    if(matches.length===0 && leftover.length===0){
+      list.innerHTML = '<div class="empty">No players yet.</div>';
+    } else {
+      list.innerHTML = matches.map(m=>`
+        <div class="match">
+          <div class="vs"><span>${m.p1.name} (${m.p1.gender[0]})</span><span class="x">vs</span><span>${m.p2.name} (${m.p2.gender[0]})</span></div>
+          <div class="meta">${m.level} · shared availability: ${m.sharedTimes.join(', ')}</div>
+        </div>
+      `).join('') + (leftover.length ? `
+        <div class="unpaired"><b>Not yet paired (${leftover.length}):</b> ${leftover.map(p=>p.name+' ('+p.gender+', '+p.level+')').join(', ')} — no compatible time overlap or odd numbers in their group.</div>
+      ` : '');
+    }
+    card.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  document.getElementById('genDraw').addEventListener('click', ()=>{
+    const card = document.getElementById('drawCard');
+    const content = document.getElementById('drawContent');
+    card.style.display = 'block';
+
+    if(entries.length < 2){
+      content.innerHTML = '<div class="empty">Need at least 2 signups to build a draw.</div>';
+      card.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
+
+    let html = `<h2 style="font-size:15px;">Main draw (${entries.length} players)</h2>`;
+    const main = buildBracket(entries);
+    html += renderBracketHTML('Main draw', main);
+
+    const round1Real = main.rounds[0].filter(m=>m.a && m.b);
+    if(round1Real.length >= 2){
+      html += `<h2 style="font-size:15px; margin-top:22px;">Consolation draw</h2>`;
+      html += `<p class="hint">Fill in once round-1 results are in: ${round1Real.map((m,i)=>`Loser of M${i+1} (${m.a.name} vs ${m.b.name})`).join(', ')}.</p>`;
+      const placeholderLosers = round1Real.map((m,i)=>({ name: `Loser of M${i+1}`, level: m.a.level, gender: m.a.gender, rating: m.a.rating }));
+      const consolation = buildBracket(placeholderLosers);
+      html += renderBracketHTML('Consolation', consolation);
+    } else {
+      html += `<p class="hint" style="margin-top:14px;">Not enough real round-1 matches yet for a consolation draw.</p>`;
+    }
+
+    content.innerHTML = html;
+    card.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+}
+
+document.getElementById('navSignup').addEventListener('click', ()=>{
+  view='signup';
+  document.getElementById('navSignup').classList.add('active');
+  document.getElementById('navAdmin').classList.remove('active');
+  renderSignup();
+});
+document.getElementById('navAdmin').addEventListener('click', ()=>{
+  view='admin';
+  document.getElementById('navAdmin').classList.add('active');
+  document.getElementById('navSignup').classList.remove('active');
+  renderAdmin();
+});
+
+(async function init(){
+  await loadSettings();
+  renderSignup();
+})();
+</script>
+</body>
+</html>
+
+<!--
+====================================================================
+SETUP — one small step, then you never touch it again
+====================================================================
+This page stores sign-ups in a free shared data file (jsonblob.com) —
+no account, no login, no API key needed. It creates that shared file
+automatically the very first time the page is opened.
+
+1. Push this file to GitHub and turn on GitHub Pages
+   (repo Settings > Pages > deploy from branch).
+
+2. Open the live GitHub Pages link YOURSELF, first, before sharing it
+   with anyone. A yellow banner will appear showing a "blob ID" —
+   something like "a1b2c3d4-...". Copy it.
+
+3. Open this file again, find this line near the top of <script>:
+
+       const HARDCODED_BLOB_ID = '';
+
+   Paste your ID between the quotes, e.g.:
+
+       const HARDCODED_BLOB_ID = 'a1b2c3d4-e5f6-...';
+
+   Save and push to GitHub again.
+
+That's the only manual step. Skipping it doesn't break the page —
+sign-ups still save — but every visitor's browser would create its
+OWN separate database, so you (and other visitors) wouldn't see each
+other's entries. Doing step 2-3 once locks in one shared database for
+everyone who opens the link from then on.
+
+Note: jsonblob.com is a free public demo service with no login — the
+data isn't private (anyone with the blob ID could read or overwrite
+it), and there's no guarantee it stays up forever. Fine for a casual
+tennis league; if you ever want something more permanent/private,
+Firebase or a proper backend is a better long-term choice.
+====================================================================
+-->
+
